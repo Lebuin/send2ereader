@@ -1,5 +1,11 @@
 # node 20 is lts at the time of writing
-FROM node:lts-alpine
+# Debian, not Alpine: PyMuPDF (needed by pdfCropMargins) only ships glibc wheels,
+# and building it from source on Alpine needs a full toolchain.
+FROM node:lts-slim
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends wget ca-certificates pipx && \
+    rm -rf /var/lib/apt/lists/*
 
 # Create app directory
 WORKDIR /usr/src/app
@@ -17,8 +23,6 @@ RUN wget https://github.com/zzet/fp-docker/raw/f2b41fb0af6bb903afd0e429d5487acc6
     cp kindlegen/kindlegen /usr/local/bin/kindlegen && \
     chmod +x /usr/local/bin/kindlegen && \
     rm -rf kindlegen
-
-RUN apk add --no-cache pipx
 
 ENV PATH="$PATH:/root/.local/bin"
 
